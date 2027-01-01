@@ -21,9 +21,10 @@ export function cut(ws,a,b){let g=-1,c=null;for(let i=0;i+1<ws.length;i++){const
 let sess=null,V=null,ort=null,next=null,speed=0;
 async function model(tell,fresh){const box=await caches.open(BOX),u=HF+'model.int8.onnx',h=await box.match(u);if(h)return h.arrayBuffer();if(!fresh)throw Error('GONE');const r=await fetch(u);if(!r.ok)throw Error('the download did not work ('+r.status+')');const all=+r.headers.get('content-length')||137676931,parts=[];let n=0,shown=-1;for(const d=r.body.getReader();;){const{done,value}=await d.read();if(done)break;parts.push(value);n+=value.length;const p=Math.floor(n/all*100);if(p!==shown)tell(shown=p)}
   if(n<all)throw Error('the download stopped early');const b=new Blob(parts);parts.length=0;await box.put(u,new Response(b,{headers:{'content-length':n}})).catch(()=>{});return b.arrayBuffer()}
-async function load(fresh){if(sess)return;ort=await import(ORT+'ort.wasm.min.mjs');ort.env.wasm.wasmPaths=ORT;const cores=navigator.hardwareConcurrency||2;ort.env.wasm.numThreads=self.crossOriginIsolated?Math.max(1,Math.min(4,cores>4?4:cores-1)):1;
+async function load(fresh,one){if(sess)return;ort=await import(ORT+'ort.wasm.min.mjs');ort.env.wasm.wasmPaths=ORT;const cores=navigator.hardwareConcurrency||2;// Safari's engine hung with several cores in our test, and its single core is fast
+  const apple=/iPhone|iPad|Macintosh.*Version\//.test(navigator.userAgent);ort.env.wasm.numThreads=self.crossOriginIsolated&&!apple&&!one?Math.max(1,Math.min(4,cores>4?4:cores-1)):1;
   const box=await caches.open(BOX),vu=HF+'vocab.txt';let v=await box.match(vu);if(!v){v=await fetch(vu);if(!v.ok)throw Error('the download did not work');await box.put(vu,v.clone()).catch(()=>{})}V=(await v.text()).trim().split('\n').map(l=>l.replace(/ \d+\s*$/,''));
-  const m=await model(p=>postMessage({loading:p}),fresh);postMessage({loading:100});sess=await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm'],graphOptimizationLevel:'all'})}
+  const m=await model(p=>postMessage({loading:p}),fresh);postMessage({loading:100});sess=await ort.InferenceSession.create(new Uint8Array(m),{executionProviders:['wasm'],graphOptimizationLevel:'all'});await run(new Float32Array(SR),0)}
 async function run(x,t0){const t=performance.now(),[f,n]=feats(x),r=await sess.run({audio_signal:new ort.Tensor('float32',f,[1,80,n]),length:new ort.Tensor('int64',BigInt64Array.of(BigInt(n)),[1])}),o=r.logprobs||Object.values(r)[0],w=words(o.data,o.dims[1],V,t0);speed=(performance.now()-t)/1000/(x.length/SR);return w}
 const loud=x=>{let s=0;for(const v of x)s+=v*v;return Math.sqrt(s/x.length)>.0015};
 // ---- live: the newest seconds are read again and again; what lies before a pause is final
@@ -37,7 +38,7 @@ class Live{constructor(rate,at){this.rs=new Resampler(rate);this.b=new Float32Ar
 async function file(x){const o=[];let a=0;while(a<x.length-SR/2){const n=Math.min(10*SR,x.length-a),p=x.subarray(a,a+n),t0=a/SR;let to=a+n;if(loud(p)){let ws=await run(p,t0);if(a+n<x.length){const c=cut(ws,t0+5,t0+9.3);if(c){ws=ws.slice(0,c[1]);to=Math.round(c[0]*SR)}}o.push(...ws)}a=Math.max(to,a+SR);postMessage({read:a/x.length})}return o}
 let job=Promise.resolve();
 if(typeof postMessage==='function'&&typeof document==='undefined')onmessage=e=>{const m=e.data;if(m.pcm)return next?.add(m.pcm);if(m.begin)m.live=next=new Live(m.begin.rate,m.begin.at);if(m.stop){m.live=next;next=null;if(m.live)m.live.on=false}job=job.then(async()=>{try{
-  if(m.load){await load(true);postMessage({ready:true,threads:ort.env.wasm.numThreads})}
-  if(m.begin){await load();m.live.loop()}
+  if(m.load){await load(true,m.one);postMessage({ready:true,threads:ort.env.wasm.numThreads})}
+  if(m.begin){await load(false,m.one);postMessage({started:true});m.live.loop()}
   if(m.stop){if(m.live)await m.live.finish();postMessage({stopped:true})}
-  if(m.file){await load();postMessage({words:await file(m.file)})}}catch(x){postMessage({fail:String(x.message||x)})}})};
+  if(m.file){await load(false,m.one);postMessage({started:true});postMessage({words:await file(m.file)})}}catch(x){postMessage({fail:String(x.message||x)})}})};
