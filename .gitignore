@@ -1,0 +1,7 @@
+.venv/
+data/
+shots/
+tests/audio/
+tools/make_test_song.py
+__pycache__/
+.pytest_cache/
