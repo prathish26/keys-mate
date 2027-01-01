@@ -7,7 +7,7 @@ const pos=()=>clock?clock.pos+(clock.run?t()-clock.at:0):null;
 function tip(x,b,f){const e=$('tip');e.firstChild.textContent=x;const k=e.lastChild;k.hidden=!b;k.textContent=b||'';k.onclick=()=>{e.style.display='none';f()};e.style.display='flex';clearTimeout(tip.t);tip.t=setTimeout(()=>e.style.display='none',b?15000:4500)}
 function go(){ws=new WebSocket(`${location.protocol==='https:'?'wss':'ws'}://${location.host}/ws${code?'?code='+encodeURIComponent(code):''}`);ws.onmessage=e=>msg(JSON.parse(e.data));ws.onclose=()=>{$('status').textContent='Keys Mate is not running. Start it again.';$('status').className='bad';on=false;setTimeout(go,1500)}}
 function msg(m){
-  if(m.settings){S=m.settings;settings(m)}if(m.songs){songs=m.songs;list()}if(m.devices)$('device').replaceChildren(...[['','Windows default'],...m.devices.map(d=>[d.id,d.name])].map(([v,x])=>{const o=E('option',x);o.value=v;o.selected=String(S.device??'')===String(v);return o}));
+  if(m.settings){S=m.settings;settings(m)}if(m.songs){songs=m.songs;list()}if(m.devices)$('device').replaceChildren(...[['','Default microphone'],...m.devices.map(d=>[d.id,d.name])].map(([v,x])=>{const o=E('option',x);o.value=v;o.selected=String(S.device??'')===String(v);return o}));
   if(m.fresh&&!song){lines=[];partial=[];chords=[];key=null;clock=null;draw()}
   if(m.status){on=!!m.status.on;$('status').textContent=m.status.text;$('status').className=m.status.ok?'':'bad';$('mic').textContent=on?'Stop':'Listen';buttons()}
   if(m.song){open(m.song)}if(m.saved&&song&&!song.id)song.id=m.saved;

@@ -5,3 +5,4 @@ tests/audio/
 tools/make_test_song.py
 __pycache__/
 .pytest_cache/
+site/

@@ -1,6 +1,10 @@
 # Keys Mate
 
-Listens to a song and shows its scale, chords, Tamil words and what both hands play. It runs fully on this computer; no sound leaves it.
+Listens to a song and shows its scale, chords, Tamil words and what both hands play. The PC version runs fully on the computer; no sound leaves it.
+
+**Web version: https://prathish26.github.io/keys-mate/** The scale and chords work in any modern browser, also on a phone. The words need Google Chrome on a computer; Chrome sends the sound to Google to write them down. It does not separate the voice from the instruments, so the PC version makes better chord sheets.
+
+**PC version** (the rest of this page):
 
 ## Set up on a new computer
 Windows with an NVIDIA card. Install [uv](https://docs.astral.sh/uv/), download this project, and double-click `setup.cmd` once (it downloads about 8 GB). The program runs on that computer; GitHub only stores it.
@@ -23,3 +27,5 @@ Double-click `start.cmd` and keep the black window open. The page opens at http:
 
 ## For developers
 `.venv\Scripts\python -m pytest tests` and `node --test tests/theory.test.mjs` run the checks. `python -m tests.evaluate song_G_11 follow` plays a test song through the live path. The test songs are not part of this project; put your own recordings in `tests/audio`.
+
+`tools/build_site.py` makes the web version in `site/` from `web/` and `online/`; it is published from the `gh-pages` branch. `tests/online_match.py` compares its chord engine with the Python one, `tests/online.mjs` checks it in real Chrome.
