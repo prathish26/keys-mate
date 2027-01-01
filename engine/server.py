@@ -85,7 +85,7 @@ def make(app):
         asyncio.ensure_future(app.add(f.name, name, r.query.get("title", ""))); return web.json_response({"ok": True})
     async def up(a): app.loop = asyncio.get_running_loop()
     async def down(a): app.live.stop()
-    a = web.Application(client_max_size=300 << 20); a.add_routes([web.get("/", page("index.html")), web.get("/theory.js", page("theory.js")), web.get("/app.js", page("app.js")), web.get("/ws", ws), web.post("/upload", upload)]); a.on_startup.append(up); a.on_cleanup.append(down); return a
+    a = web.Application(client_max_size=300 << 20); a.add_routes([web.get("/", page("index.html")), web.get("/theory.js", page("theory.js")), web.get("/app.js", page("app.js")), web.get("/lyrics.js", page("lyrics.js")), web.get("/words.js", page("../online/words.js")), web.static("/fonts", ROOT / "web/fonts"), web.get("/ws", ws), web.post("/upload", upload)]); a.on_startup.append(up); a.on_cleanup.append(down); return a
 def addresses():
     import socket
     try: return [x for x in {i[4][0] for i in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)} if x.startswith(("192.168.", "10.", "172."))]

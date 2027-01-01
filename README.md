@@ -2,7 +2,13 @@
 
 Listens to a song and shows its scale, chords, Tamil words and what both hands play. The PC version runs fully on the computer; no sound leaves it.
 
-**Web version: https://prathish26.github.io/keys-mate/** The scale and chords work in any modern browser, also on a phone. The words need Google Chrome on a computer; Chrome sends the sound to Google to write them down. It does not separate the voice from the instruments, so the PC version makes better chord sheets.
+**Web version: https://prathish26.github.io/keys-mate/** Works on phones, tablets and computers.
+
+- The scale, the chords and both hands are found on the device itself, in any modern browser.
+- Words on a phone (Tamil only): press *Get the words* once. The browser downloads a 138 MB model ([AI4Bharat IndicConformer](https://huggingface.co/OpenVoiceOS-Model-Exports/ai4bharat-indicconformer-ta-onnx), MIT) and keeps it. After that it works without internet and no sound leaves the phone. Open the page once more after the download for full speed.
+- Words in Google Chrome on a computer: Chrome sends the sound to Google, which writes them down.
+- Sung words are often only partly right. Open the saved song, press *Words* and paste the correct ones: every word is placed on the music, and Keys Mate then follows the singing much better.
+- The web version does not separate the voice from the instruments, so the PC version makes better chord sheets.
 
 **PC version** (the rest of this page):
 
@@ -28,4 +34,6 @@ Double-click `start.cmd` and keep the black window open. The page opens at http:
 ## For developers
 `.venv\Scripts\python -m pytest tests` and `node --test tests/theory.test.mjs` run the checks. `python -m tests.evaluate song_G_11 follow` plays a test song through the live path. The test songs are not part of this project; put your own recordings in `tests/audio`.
 
-`tools/build_site.py` makes the web version in `site/` from `web/` and `online/`; it is published from the `gh-pages` branch. `tests/online_match.py` compares its chord engine with the Python one, `tests/online.mjs` checks it in real Chrome.
+`tools/build_site.py` makes the web version in `site/` from `web/` and `online/`; it is published from the `gh-pages` branch. `tests/online_match.py` compares its chord engine with the Python one, `tests/online.mjs` checks it in real Chrome (`live`, `file`, `phone`, `phonefile`, `phonewords`). The phone parts and `tests/phone_speech.mjs` need the model files in `data/model-ta`. `tests/look.mjs` takes pictures of every screen size.
+
+Fonts in `web/fonts` are under the SIL Open Font License, see `LICENSE.txt` there.
